@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-navy-950 font-sans text-slate-200 antialiased;
+    background-image:
+      radial-gradient(1200px 600px at 85% -10%, rgba(56, 189, 248, 0.07), transparent 60%),
+      radial-gradient(900px 500px at -5% 105%, rgba(34, 197, 94, 0.05), transparent 60%);
+    background-attachment: fixed;
+  }
+  ::selection { background: rgba(56, 189, 248, 0.35); }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #223660; border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: #33497a; }
+  button:disabled { cursor: not-allowed; }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-white/[0.07] bg-navy-800/60 shadow-lg shadow-black/25 backdrop-blur-sm;
+  }
+  .card-pad { @apply p-4 sm:p-5; }
+  .label { @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400; }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-navy-700/70 px-3.5 py-2 text-sm font-medium text-slate-200 transition
+      hover:border-white/20 hover:bg-navy-600/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60 active:scale-[0.98] disabled:opacity-40;
+  }
+  .btn-primary { @apply border-sky-400/40 bg-sky-500/20 text-sky-100 hover:bg-sky-500/30; }
+  .btn-danger { @apply border-red-400/40 bg-red-500/15 text-red-200 hover:bg-red-500/25; }
+  .input {
+    @apply rounded-lg border border-white/10 bg-navy-900/80 px-3 py-2 text-sm text-slate-200 placeholder:text-slate-500
+      focus:border-sky-400/50 focus:outline-none focus:ring-1 focus:ring-sky-400/40;
+  }
+  .mono { @apply font-mono tabular-nums; }
+}
+
+.recharts-surface { overflow: visible; }
+input[type='range'] { accent-color: #38bdf8; }
+
+/* clean range slider with an optional coloured track behind it */
+.range-clean { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; position: relative; cursor: pointer; }
+.range-clean:disabled { cursor: not-allowed; opacity: 0.4; }
+.range-clean::-webkit-slider-runnable-track { height: 6px; background: transparent; }
+.range-clean::-moz-range-track { height: 6px; background: transparent; }
+.range-clean::-webkit-slider-thumb {
+  -webkit-appearance: none; height: 20px; width: 20px; margin-top: -7px; border-radius: 9999px;
+  background: #fff; border: 3px solid #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+}
+.range-clean::-moz-range-thumb { height: 14px; width: 14px; border-radius: 9999px; background: #fff; border: 3px solid #38bdf8; }

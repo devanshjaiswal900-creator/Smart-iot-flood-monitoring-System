@@ -1,0 +1,74 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Only your Firebase account can access the database.
+    function allowed() {
+      return signedIn()
+        && request.auth.uid == 'b4O2OdTDVxPdyf68Z54BXGNXDe42';
+    }
+
+    function validReading(d) {
+      return d.keys().hasAll(['t', 'waterLevelPct', 'rainfallMmH', 'flowMs', 'risk'])
+        && d.keys().size() <= 20
+        && d.t is timestamp
+        && d.waterLevelPct is number && d.waterLevelPct >= 0 && d.waterLevelPct <= 100
+        && d.rainfallMmH is number && d.rainfallMmH >= 0 && d.rainfallMmH <= 500
+        && d.flowMs is number && d.flowMs >= 0 && d.flowMs <= 20
+        && d.risk in ['normal', 'warning', 'critical'];
+    }
+
+    function validAlert(d) {
+      return d.keys().hasAll(['t', 'severity', 'title', 'message'])
+        && d.keys().size() <= 30
+        && d.t is timestamp
+        && d.severity in ['info', 'watch', 'warning', 'critical']
+        && d.title is string && d.title.size() <= 200
+        && d.message is string && d.message.size() <= 1000;
+    }
+
+    function validNotification(d) {
+      return d.keys().hasAll(['t', 'title', 'message', 'read'])
+        && d.keys().size() <= 30
+        && d.t is timestamp
+        && d.read is bool
+        && d.title is string && d.title.size() <= 200
+        && d.message is string && d.message.size() <= 1000;
+    }
+
+    match /sensor_readings/{id} {
+      allow read: if allowed();
+      allow create, update: if allowed() && validReading(request.resource.data);
+      allow delete: if allowed();
+    }
+
+    match /alerts/{id} {
+      allow read: if allowed();
+      allow create, update: if allowed() && validAlert(request.resource.data);
+      allow delete: if allowed();
+    }
+
+    match /notifications/{id} {
+      allow read: if allowed();
+      allow create, update: if allowed() && validNotification(request.resource.data);
+      allow delete: if allowed();
+    }
+
+    match /system_settings/{id} {
+      allow read: if allowed();
+      allow create, update: if allowed()
+        && (id == 'app' || id == 'connection_test')
+        && request.resource.data.keys().size() <= 12;
+    }
+
+    // Block everything else.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
